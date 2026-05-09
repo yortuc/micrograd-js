@@ -1,0 +1,52 @@
+<html>
+    <head>
+        <title>nn experiments</title>
+    </head>
+    <body>
+        <script type="module">
+            import Value from './value.js';
+            import MLP from './mlp.js';
+
+
+            // utils
+            const print = (s) => console.log(s)
+            const values = (arr) => arr.map(t => new Value(t))
+
+            // multi-layer perceptron
+            const n = new MLP(2, [3, 3, 1])
+
+            // training set
+            const xs = [
+                values([0.5, 0.5]),
+                values([-2, 0]),
+                values([-1, -1]),
+                values([0.75, 0.25])
+            ]
+            const ys = values([1, -1, -1, 1])
+
+            const epoch = () => {
+                // feed forward >>>
+                const ypred = xs.map((x) => n.apply(x))
+
+                // loss function: mean squared error
+                let loss = new Value(0.0)
+
+                for(let i=0; i < xs.length; i++){
+                    // loss += (ys[i].data - ypred[i][0].data)^2
+                    loss = loss.add(
+                        ys[i].sub(ypred[i][0]).pow(new Value(2))
+                    )
+                }
+
+                // backprop <-<-<-
+                loss.backprop()
+                print(`Loss = ${loss.data}, grad=${loss.grad}`)
+            }
+
+            // for(let i=0; i<5; i++){
+                epoch()
+            // }
+
+        </script>
+    </body>
+</html>
